@@ -7,6 +7,10 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
@@ -14,6 +18,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import io.github.soroaqs.a4miniprint.R
 import io.github.soroaqs.a4miniprint.config.PrintConfig
+import io.github.soroaqs.a4miniprint.config.PrintPreset
 import io.github.soroaqs.a4miniprint.data.PhotoMetadata
 import io.github.soroaqs.a4miniprint.data.PhotoFitMode
 import io.github.soroaqs.a4miniprint.data.PhotoResolutionMode
@@ -51,6 +56,7 @@ class MainActivity : AppCompatActivity() {
     private var selectedPdf: PdfSource? = null
     private var previewBitmap: Bitmap? = null
     private var previewLoadGeneration = 0
+    private var selectedPreset: PrintPreset = config.defaultPreset
     private var layoutMode: PrintLayoutMode = config.defaultLayoutMode
     private var taskMode: PrintTaskMode = config.defaultTaskMode
     private var columnCount: Int = config.defaultColumnCount
@@ -124,12 +130,11 @@ class MainActivity : AppCompatActivity() {
             versionName ?: "unknown"
         )
         binding.selectedCountText.text = getString(R.string.selected_count, selectedPhotos.size)
-        binding.presetLabelText.text = config.preset.displayName
 
         binding.taskModeGroup.setOnCheckedChangeListener { _, checkedId ->
             taskMode = when (checkedId) {
                 R.id.task_split_radio -> PrintTaskMode.COLUMN_SPLIT
-                else -> PrintTaskMode.PHOTO_4X6
+                else -> PrintTaskMode.PHOTO_LAYOUT
             }
             updateTaskModeSections()
             refreshPreviewForTaskMode()
@@ -210,8 +215,55 @@ class MainActivity : AppCompatActivity() {
             startPrint(taskMode, layoutMode, fitMode, resolutionMode)
         }
 
+        setupPhotoSizeSpinner()
         updateTaskModeSections()
         updateSplitLineControls()
+    }
+
+    private fun setupPhotoSizeSpinner() {
+        val presets = PrintPreset.entries
+        // 必须用 4 参构造指定 text1：3 参构造会把条目根 View 强转成 TextView，
+        // 而自定义条目根是 LinearLayout。
+        val adapter = object : ArrayAdapter<String>(
+            this,
+            R.layout.item_photo_size_selected,
+            android.R.id.text1,
+            presets.map { getString(it.labelRes) }
+        ) {
+            override fun getDropDownView(
+                position: Int,
+                convertView: View?,
+                parent: ViewGroup
+            ): View {
+                val view = super.getDropDownView(position, convertView, parent)
+                // 勾选放在文字左侧，避免默认样式把勾选推到整行最右端。
+                view.findViewById<ImageView>(R.id.photo_size_check)?.visibility =
+                    if (position == binding.photoSizeSpinner.selectedItemPosition) {
+                        View.VISIBLE
+                    } else {
+                        View.INVISIBLE
+                    }
+                return view
+            }
+        }
+        adapter.setDropDownViewResource(R.layout.item_photo_size_dropdown)
+
+        selectedPreset = config.defaultPreset
+        binding.photoSizeSpinner.adapter = adapter
+        binding.photoSizeSpinner.setSelection(presets.indexOf(selectedPreset))
+        binding.photoSizeSpinner.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    selectedPreset = presets[position]
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
     }
 
     private fun setSeekProgressListener(
@@ -269,7 +321,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateTaskModeSections() {
-        val isPhotoMode = taskMode == PrintTaskMode.PHOTO_4X6
+        val isPhotoMode = taskMode == PrintTaskMode.PHOTO_LAYOUT
         binding.photoOptionsSection.visibility = if (isPhotoMode) View.VISIBLE else View.GONE
         binding.splitOptionsSection.visibility = if (isPhotoMode) View.GONE else View.VISIBLE
 
@@ -598,7 +650,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val pages = when (taskMode) {
-            PrintTaskMode.PHOTO_4X6 -> {
+            PrintTaskMode.PHOTO_LAYOUT -> {
                 if (selectedPhotos.any { it.sourceType == PhotoSourceType.PDF_PAGE }) {
                     Toast.makeText(
                         this,
@@ -609,6 +661,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 layoutPlanner.plan(
                     photos = selectedPhotos,
+                    preset = selectedPreset,
                     mode = layoutMode,
                     fitMode = fitMode,
                     resolutionMode = resolutionMode

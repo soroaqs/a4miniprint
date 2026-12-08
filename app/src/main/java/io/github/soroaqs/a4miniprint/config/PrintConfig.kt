@@ -1,26 +1,26 @@
 package io.github.soroaqs.a4miniprint.config
 
-import io.github.soroaqs.a4miniprint.data.PrintLayoutMode
-import io.github.soroaqs.a4miniprint.data.PrintTaskMode
+import androidx.annotation.StringRes
+import io.github.soroaqs.a4miniprint.R
 import io.github.soroaqs.a4miniprint.data.PhotoFitMode
 import io.github.soroaqs.a4miniprint.data.PhotoResolutionMode
+import io.github.soroaqs.a4miniprint.data.PrintLayoutMode
+import io.github.soroaqs.a4miniprint.data.PrintTaskMode
 import io.github.soroaqs.a4miniprint.data.SizeMm
 
 /**
  * 输出规格的可配置入口。
  *
- * 预留了打印尺寸枚举、页面尺寸、目标 DPI、网格行列数和默认排版模式，
- * 后续如果要支持 A6、5×7 或自定义尺寸，只需要扩展 [PrintPreset] 和 UI。
+ * 页面固定 A4；照片尺寸与网格由 [PrintPreset] 决定，
+ * 新增尺寸时只需扩展 [PrintPreset]（下拉列表自动生成）。
  */
 data class PrintConfig(
-    val preset: PrintPreset = PrintPreset.NEAR_4X6_ON_A4,
+    val defaultPreset: PrintPreset = PrintPreset.NEAR_4X6_ON_A4,
     val pageWidthMm: Float = 210f,
     val pageHeightMm: Float = 297f,
     val targetDpi: Int = 300,
-    val gridColumns: Int = 2,
-    val gridRows: Int = 2,
     val defaultLayoutMode: PrintLayoutMode = PrintLayoutMode.A4_GRID,
-    val defaultTaskMode: PrintTaskMode = PrintTaskMode.PHOTO_4X6,
+    val defaultTaskMode: PrintTaskMode = PrintTaskMode.PHOTO_LAYOUT,
     val defaultColumnCount: Int = 3,
     val defaultFitMode: PhotoFitMode = PhotoFitMode.CONTAIN,
     val defaultResolutionMode: PhotoResolutionMode = PhotoResolutionMode.PRINT_300_DPI,
@@ -42,29 +42,36 @@ data class PrintConfig(
             SizeMm(widthMm = pageHeightMm, heightMm = pageWidthMm)
         }
     }
-
-    fun slotSize(isPortrait: Boolean): SizeMm {
-        return if (isPortrait) {
-            preset.portraitSlot
-        } else {
-            preset.landscapeSlot
-        }
-    }
 }
 
 /**
- * 第一版只提供「A4 上的近似 4×6」。
+ * 照片尺寸预设。
  *
- * 尺寸不是严格 4×6 英寸，而是保持 2:3 比例后能放入 A4 四宫格的物理尺寸。
+ * 每个预设自带网格，避免未来大尺寸套用固定 2×2 时出现负边距。
+ * [labelRes] 用于 UI 下拉列表文案。
+ *
+ * [EXACT_3_5X5_ON_A4] 用 3.5 英寸精确值 88.9mm，UI 显示取整后的 89×127mm；
+ * [NEAR_4X6_ON_A4] 是保持 2:3 比例后能放入 A4 四宫格的物理尺寸，不是严格 4×6。
  */
 enum class PrintPreset(
-    val displayName: String,
+    @StringRes val labelRes: Int,
     val portraitSlot: SizeMm,
-    val landscapeSlot: SizeMm
+    val landscapeSlot: SizeMm,
+    val gridColumns: Int,
+    val gridRows: Int
 ) {
+    EXACT_3_5X5_ON_A4(
+        labelRes = R.string.preset_3_5x5,
+        portraitSlot = SizeMm(widthMm = 88.9f, heightMm = 127f),
+        landscapeSlot = SizeMm(widthMm = 127f, heightMm = 88.9f),
+        gridColumns = 2,
+        gridRows = 2
+    ),
     NEAR_4X6_ON_A4(
-        displayName = "4×6 近似（A4 排版）",
+        labelRes = R.string.preset_4x6_near,
         portraitSlot = SizeMm(widthMm = 99f, heightMm = 148.5f),
-        landscapeSlot = SizeMm(widthMm = 148.5f, heightMm = 99f)
+        landscapeSlot = SizeMm(widthMm = 148.5f, heightMm = 99f),
+        gridColumns = 2,
+        gridRows = 2
     )
 }

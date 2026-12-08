@@ -16,11 +16,11 @@ enum class PrintLayoutMode {
 /**
  * 顶层任务模式。
  *
- * [PHOTO_4X6] 保留现有的 4×6 照片排版；
- * [COLUMN_SPLIT] 用于把一张横向多栏图拆成多张 A4 竖版页面。
+ * [PHOTO_LAYOUT] 把照片按所选尺寸排版到 A4；
+ * [COLUMN_SPLIT] 用于把一张横向多栏图或 PDF 拆成多张 A4 竖版页面。
  */
 enum class PrintTaskMode {
-    PHOTO_4X6,
+    PHOTO_LAYOUT,
     COLUMN_SPLIT
 }
 

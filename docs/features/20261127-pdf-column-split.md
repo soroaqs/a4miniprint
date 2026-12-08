@@ -4,6 +4,7 @@
 - 版本：1.0.9（versionCode 10）
 - 方案：`docs/plans/20261127-pdf-column-split.md`
 - 状态：已实施；构建通过；用户真机反馈整体功能、Save as PDF、逐页切分线与翻页观感正常；边界场景待抽查
+- 后续变更（v1.0.10）：`PrintTaskMode.PHOTO_4X6` 改名为 `PHOTO_LAYOUT`；文中旧枚举名按历史保留
 
 ## 1. 关键决策
 

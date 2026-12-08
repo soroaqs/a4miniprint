@@ -90,6 +90,28 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:text="@string/photo_size"
+            android:textColor="#374151"
+            android:textSize="14sp" />
+
+        <Spinner
+            android:id="@+id/photo_size_spinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_photo_size_selector"
+            android:dropDownVerticalOffset="4dp"
+            android:overlapAnchor="false"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:popupBackground="@drawable/bg_photo_size_popup"
+            android:popupElevation="6dp"
+            android:spinnerMode="dropdown" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             android:text="@string/layout_mode"
             android:textColor="#374151"
             android:textSize="14sp" />
@@ -114,15 +136,6 @@
                 android:layout_height="wrap_content"
                 android:text="@string/mode_single" />
         </RadioGroup>
-
-        <TextView
-            android:id="@+id/preset_label_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textColor="#6B7280"
-            android:textSize="13sp"
-            android:text="@string/preset_label" />
 
         <TextView
             android:layout_width="wrap_content"
