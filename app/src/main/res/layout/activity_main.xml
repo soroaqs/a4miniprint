@@ -27,18 +27,11 @@
             android:textSize="13sp" />
 
         <Button
-            android:id="@+id/select_photos_button"
+            android:id="@+id/select_documents_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="@string/select_photos" />
-
-        <Button
-            android:id="@+id/select_pdf_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/select_pdf" />
+            android:text="@string/select_documents" />
 
         <TextView
             android:id="@+id/selected_count_text"
@@ -78,6 +71,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/task_split" />
+
+            <RadioButton
+                android:id="@+id/task_idphoto_radio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/task_idphoto" />
         </RadioGroup>
 
         <LinearLayout
@@ -341,6 +340,106 @@
                     android:layout_height="wrap_content"
                     android:text="@string/split_fit_fill" />
             </RadioGroup>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/id_options_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/id_photo_size"
+                android:textColor="#374151"
+                android:textSize="14sp" />
+
+            <RadioGroup
+                android:id="@+id/id_size_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/id_size_1in_radio"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:checked="true"
+                    android:text="@string/id_size_1in" />
+
+                <RadioButton
+                    android:id="@+id/id_size_2in_radio"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/id_size_2in" />
+
+                <RadioButton
+                    android:id="@+id/id_size_2in_large_radio"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/id_size_2in_large" />
+            </RadioGroup>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/id_output_mode"
+                android:textColor="#374151"
+                android:textSize="14sp" />
+
+            <RadioGroup
+                android:id="@+id/id_output_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/id_output_single_radio"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/id_output_single" />
+
+                <RadioButton
+                    android:id="@+id/id_output_sheet_radio"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:checked="true"
+                    android:text="@string/id_output_sheet_default" />
+            </RadioGroup>
+
+            <io.github.soroaqs.a4miniprint.ui.IdPhotoCropView
+                android:id="@+id/id_crop_view"
+                android:layout_width="match_parent"
+                android:layout_height="260dp"
+                android:layout_marginTop="8dp"
+                android:background="#F3F4F6" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/id_crop_hint"
+                android:textColor="#6B7280"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/id_note_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="#6B7280"
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout

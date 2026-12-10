@@ -1,6 +1,6 @@
 # Privacy Policy
 
-a4miniprint is a local printing tool. It is designed to process photos and PDF files on the device and does not include network features.
+a4miniprint is a local printing and export tool. It is designed to process photos, PDF files, and ID photos on the device and does not include network features.
 
 ## Data We Access
 
@@ -23,9 +23,10 @@ a4miniprint does not:
 
 ## Local Output
 
-The app does not save its own image, PDF, or cache files. It passes the print document to Android's system print service. The system print service or a selected PDF printer may create temporary or user-requested files according to the operating system and printer behavior.
+The app does not save its own image, PDF, or cache files, with two exceptions:
 
-One exception: if a PDF source cannot be read at arbitrary positions (some cloud drives or pipe providers), the app copies that PDF into its private cache directory for the current print job. The copy stays on the device, is never uploaded, and is deleted the next time a PDF is selected or when the app cold-starts.
+1. If a PDF source cannot be read at arbitrary positions (some cloud drives or pipe providers), the app copies that PDF into its private cache directory for the current print job. The copy stays on the device, is never uploaded, and is deleted the next time a PDF is selected or when the app cold-starts.
+2. In the ID photo sheet mode, the app writes the exported JPEG to a location you choose in the save dialog (via the system file picker). The app does not keep a copy or decide the location on its own.
 
 ## Permissions
 

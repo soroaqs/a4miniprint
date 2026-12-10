@@ -2,6 +2,8 @@ package io.github.soroaqs.a4miniprint.data
 
 import android.graphics.RectF
 import android.net.Uri
+import androidx.annotation.StringRes
+import io.github.soroaqs.a4miniprint.R
 
 data class SizeMm(
     val widthMm: Float,
@@ -17,11 +19,36 @@ enum class PrintLayoutMode {
  * 顶层任务模式。
  *
  * [PHOTO_LAYOUT] 把照片按所选尺寸排版到 A4；
- * [COLUMN_SPLIT] 用于把一张横向多栏图或 PDF 拆成多张 A4 竖版页面。
+ * [COLUMN_SPLIT] 用于把一张横向多栏图或 PDF 拆成多张 A4 竖版页面；
+ * [ID_PHOTO_SHEET] 把证件照拼版并导出为 JPEG（不走打印链路）。
  */
 enum class PrintTaskMode {
     PHOTO_LAYOUT,
-    COLUMN_SPLIT
+    COLUMN_SPLIT,
+    ID_PHOTO_SHEET
+}
+
+/**
+ * 证件照尺寸。裸照像素按 mm 与 300dpi 现算，
+ * 拼版用 tile 规则（tile − 2×白边），电子版直接取整，见 IdPhotoSheetExporter。
+ */
+enum class IdPhotoSize(
+    @StringRes val labelRes: Int,
+    val bareWidthMm: Float,
+    val bareHeightMm: Float
+) {
+    ID_1INCH(R.string.id_size_1in, 25f, 35f),
+    ID_2INCH(R.string.id_size_2in, 35f, 49f),
+    ID_2IN_LARGE(R.string.id_size_2in_large, 33f, 48f)
+}
+
+/**
+ * 证件照导出形态：[SINGLE] 单张电子版（无白边，报名系统上传）；
+ * [SHEET] 明信片相纸（Hagaki 规格）100×148 拼版打印版。
+ */
+enum class IdPhotoOutput {
+    SINGLE,
+    SHEET
 }
 
 enum class PhotoFitMode {

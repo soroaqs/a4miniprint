@@ -2,6 +2,7 @@ package io.github.soroaqs.a4miniprint.config
 
 import androidx.annotation.StringRes
 import io.github.soroaqs.a4miniprint.R
+import io.github.soroaqs.a4miniprint.data.IdPhotoSize
 import io.github.soroaqs.a4miniprint.data.PhotoFitMode
 import io.github.soroaqs.a4miniprint.data.PhotoResolutionMode
 import io.github.soroaqs.a4miniprint.data.PrintLayoutMode
@@ -33,6 +34,21 @@ data class PrintConfig(
      * 实测 HP 打印机输出整体略偏右约 1mm；左移 0.5mm 可让左右留白恢复对称。
      */
     val horizontalPrintCalibrationMm: Float = -0.5f,
+    /**
+     * 证件照拼版：明信片相纸（Hagaki 规格）100×148mm @300dpi，每格带 [idPhotoBorderMm] 白边。
+     */
+    val hagakiWidthMm: Float = 100f,
+    val hagakiHeightMm: Float = 148f,
+    val idPhotoBorderMm: Float = 2f,
+    val defaultIdPhotoSize: IdPhotoSize = IdPhotoSize.ID_1INCH,
+    val idPhotoSheetQuality: Int = 97,
+    /**
+     * 电子版导出的体积保险丝：quality 从 [idPhotoSingleQualityStart] 逐步降到
+     * [idPhotoSingleQualityFloor]，仍超 [idPhotoSingleMaxBytes] 则按最低质量写出。
+     */
+    val idPhotoSingleMaxBytes: Int = 200 * 1024,
+    val idPhotoSingleQualityStart: Int = 97,
+    val idPhotoSingleQualityFloor: Int = 50,
     val printJobName: String = "a4miniprint"
 ) {
     fun pageSize(isPortrait: Boolean): SizeMm {

@@ -4,13 +4,15 @@
 
 ## 1. 项目定位
 
-a4miniprint 是一个单 Activity Android 应用，用于把图片或 PDF 排版到 A4 纸并调用系统打印服务。应用包含两个顶层模式：
+a4miniprint 是一个单 Activity Android 应用，用于把图片或 PDF 排版到 A4 纸并调用系统打印服务，以及把证件照拼版导出为 JPEG。应用包含三个顶层模式：
 
 - `PHOTO_LAYOUT`：把照片按所选尺寸（标准 5 寸或 4×6 近似）排版到 A4。
 - `COLUMN_SPLIT`：把一张横向多栏图片拆成多张 A4 竖版页面。也接受 PDF，按页展开后逐页拆栏。
+- `ID_PHOTO_SHEET`：把单张证件照拼版导出为明信片相纸（100×148mm）打印版或标准像素电子版，不经打印链路。
 
-应用不直接连接打印机，不实现自定义打印服务，也不生成应用自有的图片或 PDF 文件。
-唯一例外是 PDF 来源不可 seek 时在 `cacheDir` 生成的临时副本，见第 10 节。
+应用不直接连接打印机，不实现自定义打印服务，也不主动生成应用自有的图片或 PDF 文件。
+例外有二：PDF 来源不可 seek 时在 `cacheDir` 生成的临时副本（见第 10 节）；
+以及证件照模式下按用户指令经 SAF 将导出 JPEG 写入用户指定位置（见第 10 节）。
 
 核心流程：
 
@@ -53,6 +55,7 @@ app/src/main/
 │   ├── data/
 │   │   └── PrintModels.kt
 │   ├── image/
+│   │   ├── IdPhotoSheetExporter.kt
 │   │   ├── ImageMetadataLoader.kt
 │   │   ├── PdfDocumentHandle.kt
 │   │   ├── PdfMetadataLoader.kt
@@ -68,6 +71,7 @@ app/src/main/
 │   │   └── ShareIntentParser.kt
 │   └── ui/
 │       ├── ColumnSplitPreviewView.kt
+│       ├── IdPhotoCropView.kt
 │       └── MainActivity.kt
 └── res/
     ├── layout/
@@ -89,6 +93,7 @@ app/src/main/
 - 默认填充模式。
 - 默认分辨率模式。
 - 分栏预览最长边像素限制。
+- 证件照拼版：明信片相纸尺寸、白边、默认尺寸、拼版/电子版 JPEG 质量与体积上限。
 - 打印任务名。
 
 `PrintPreset` 自带单张尺寸与网格（行列数），排版时使用 UI 当前选中的预设；
@@ -101,7 +106,8 @@ app/src/main/
 - `PhotoMetadata`：URI、原始尺寸、EXIF orientation、来源类型（图片 / PDF 页）和 PDF 页索引。
 - `PhotoSlot`：照片、页面矩形、填充方式、分辨率模式和可选源图裁剪区域。
 - `PrintPage`：页面方向和一组照片槽位。
-- 枚举：顶层任务模式、布局模式、填充模式、分辨率模式。
+- 枚举：顶层任务模式、布局模式、填充模式、分辨率模式、证件照尺寸（`IdPhotoSize`）、
+  证件照输出形态（`IdPhotoOutput`）。
 
 数据模型不持有 Bitmap，避免长时间保存大图内存。
 
@@ -147,6 +153,27 @@ app/src/main/
 - PDF 打开 renderer，渲染当前预览页到最长边 1024px 的小图后关闭。
 - 修正 EXIF 方向，并在生成新 Bitmap 时回收中间对象。
 - 不参与最终打印输出，不生成文件。
+
+`IdPhotoSheetExporter`：
+
+- 证件照导出：拼版（`exportSheet`）与单图电子版（`exportSingle`）。
+- 解码按裁切区域目标像素算 `inSampleSize`，修正 EXIF 后裁切并缩放到目标像素；
+  裁切区域来自取景框的归一化 rect，无 rect 时回退整图居中裁切（COVER）。
+- 拼版：明信片相纸（100×148mm）@300dpi 白底画布，网格**整体居中**、每格带 2mm 白边，
+  网格按画布与 tile 尺寸自动计算；`sheetSpec` 供 UI 说明行共用口径。
+- 电子版：按裸照 mm 直接取整（1寸 295×413 / 2寸 413×579 / 大一寸 390×567），
+  quality 从 97 逐档降到 50 直到 ≤200KB。
+- 输出均为基线 JPEG（平台编码器无 progressive）经 SAF 写入用户指定位置。
+- Bitmap 用完即 recycle。
+
+`IdPhotoCropView`：
+
+- 证件照取景构图：固定取景框（比例随尺寸），双指缩放（自算两指间距比例，
+  无框架 slop 死区），框内单指平移照片，框外单指拖动经回调驱动父
+  ScrollView 滚动整页；clamp 保证取景框始终被覆盖；框外压暗、白描边。
+- 比例不变时保留构图（1寸↔2寸同为 5:7），比例变化重置为居中 COVER。
+- `getCropRect()` 返回归一化裁切区域（基于修正 EXIF 后的源图坐标）。
+- 手势期间阻止父级 ScrollView 拦截；预览 Bitmap 由 MainActivity 持有并回收。
 
 ### layout
 
@@ -207,18 +234,24 @@ app/src/main/
 
 `MainActivity`：
 
-- 使用系统 Photo Picker 选择图片。
-- 使用 `OpenDocument("application/pdf")` 选择 PDF。
+- 统一选择入口「选择照片或 PDF」：`OpenMultipleDocuments`（image/* + application/pdf），
+  照片可多选、PDF 单选；混选（PDF+图、多份 PDF）Toast 拒绝。
+- 旋转 / 分屏等配置变更经 `onSaveInstanceState` 保存来源 URI、全部选项与取景框构图，
+  重建后自动重新载入并重放构图；PDF 恢复路径不清缓存副本。
 - 分享 / VIEW 入口按 MIME 分流；图片和 PDF 混合或一次多个 PDF 直接提示拒绝。
 - 分享入口载入图片后直接进入主界面，不显示参数确认弹窗。
 - 维护照片尺寸、布局、填充和分辨率选项。
-- 每次载入新图片时重置为默认 `PHOTO_LAYOUT` 模式。
+- 载入新图片停留在当前功能模式（v1.0.11 起，不再强制回到默认模式）；
+  载入 PDF 永远强制切到 `COLUMN_SPLIT` 并禁用照片类选项。
 - 照片尺寸通过 Spinner 选择；重新选择照片时保留当前尺寸。
-- 载入 PDF 后进入 `COLUMN_SPLIT`，禁用「照片排版」选项和「输出精度」，固定 300DPI。
-- PDF 预览支持「上一页 / 下一页」，切分线按源页独立保存。
+- 证件照模式维护尺寸与输出形态选项，底部按钮随输出切换为「导出打印版 / 导出电子版」；
+  多张图片导出被拒。取景框预览调整裁切范围，导出时捕获归一化构图。
+- 载入 PDF 后进入 `COLUMN_SPLIT`，禁用「照片排版」「证件照拼版」选项和「输出精度」，固定 300DPI。
+- PDF 预览支持「上一页 / 下一页」，切分线按源页独立保存；pdf→pdf 页数不变时切分线保留，
+  其余来源切换重置为等分。
 - 动态显示应用版本号。
 - 分栏拆印模式下显示切分线预览，并共享同一份降采样 Bitmap。
-- 使用单线程 executor 加载元数据。
+- 使用单线程 executor 加载元数据与导出。
 - Activity 销毁时关闭 executor 并清理主线程回调。
 
 ## 5. 排版规格
@@ -374,8 +407,8 @@ app/build/outputs/apk/release/a4-mini-print-v<version>.apk
 
 必须遵守：
 
-- 最终输出纸张保持 A4。
-- 使用系统 Photo Picker，不自研相册。
+- 最终输出纸张保持 A4（证件照拼版的明信片相纸 100×148 是导出画布，不是打印纸张设置）。
+- 使用系统文件选择器选择输入，不自研相册。
 - 使用系统打印服务，不实现自定义 `PrintService`。
 - 不直接连接打印机，不使用 IPP。
 - 不修改打印机配置或固件。
@@ -384,10 +417,14 @@ app/build/outputs/apk/release/a4-mini-print-v<version>.apk
 - 不加入广告、账号、遥测或分析功能。
 - 应用不主动生成图片、PDF 或缓存文件。
 
-例外：PDF 来源不可 seek（部分云盘 / pipe provider）时，允许在 `cacheDir`
-生成 `pdf-source-*` 临时副本，且必须在下次选择 PDF 或冷启动时清理。
-不得在一轮 `onWrite` 结束或 Activity 销毁时删除，因为系统打印框架可能多次
-回调 `onWrite`。
+例外（仅限以下两种，且均不可扩展为常规落盘）：
+
+1. PDF 来源不可 seek（部分云盘 / pipe provider）时，允许在 `cacheDir`
+   生成 `pdf-source-*` 临时副本，且必须在下次选择 PDF 或冷启动时清理。
+   不得在一轮 `onWrite` 结束或 Activity 销毁时删除，因为系统打印框架可能多次
+   回调 `onWrite`。
+2. 「证件照拼版」模式下，应用按用户指令经 SAF `CreateDocument` 将导出 JPEG
+   写入用户指定的位置；此外不产生任何其他文件。
 
 系统打印服务为完成任务生成的内部临时文件由系统管理，不属于应用违规落盘。
 
@@ -456,7 +493,12 @@ keytool -genkeypair -v \
 - PDF 模式禁用照片排版和输出精度；预览可翻页，每页切分线独立。
 - 不可 seek 的 PDF 来源走临时副本；退出 / 重进后无残留 `pdf-source-*`。
 - 加密或损坏 PDF 提示失败且不崩溃。
-- 真实打印机输出和切割位置符合预期。
+- 证件照拼版：拼版导出 1181×1748、1寸 3×3 / 2寸·大一寸 2×2、每边 2mm 白边；
+  电子版三档像素正确且 ≤200KB；混选与多张照片导出被拒。
+- 统一选择入口：照片多选可用、PDF 单选可用、混选拒绝；分享入口行为不变。
+- 载入新图片停留在当前模式；载入 PDF 强制切分栏；pdf→pdf 同页数保留切分线。
+- 真实打印机输出和切割位置符合预期；CP910 打印证件照拼版需纸张「明信片 100×148」
+  和「无边距 开」。
 
 ## 13. 参考文档
 

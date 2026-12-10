@@ -1,13 +1,33 @@
 <resources>
     <string name="app_name">a4miniprint</string>
     <string name="app_version">版本：v%1$s</string>
-    <string name="select_photos">选择照片</string>
-    <string name="select_pdf">选择 PDF</string>
+    <string name="select_documents">选择照片或 PDF</string>
     <string name="selected_count">已选择：%1$d 张</string>
     <string name="selected_pdf_pages">已选择 PDF：%1$d 页</string>
     <string name="task_mode">功能模式</string>
     <string name="task_photo">照片排版</string>
     <string name="task_split">分栏拆印</string>
+    <string name="task_idphoto">证件照拼版</string>
+    <string name="id_photo_size">证件照尺寸</string>
+    <string name="id_size_1in">1寸</string>
+    <string name="id_size_2in">2寸</string>
+    <string name="id_size_2in_large">大一寸</string>
+    <string name="id_output_mode">输出</string>
+    <string name="id_output_single">单图（电子版）</string>
+    <string name="id_output_sheet_default">拼版（打印）</string>
+    <string name="id_output_sheet_format">%1$d×%2$d 拼版（打印）</string>
+    <string name="id_note_sheet_format">明信片相纸 100×148mm · 每边 2mm 白边 · %1$d×%2$d = %3$d 张/张纸</string>
+    <string name="id_note_single_format">输出 %1$d×%2$d px · 无白边 · ≤200KB</string>
+    <string name="id_crop_placeholder">选择一张照片后显示取景构图</string>
+    <string name="id_crop_hint">拖动或双指缩放照片，调整证件照取景范围</string>
+    <string name="id_export_sheet">导出打印版</string>
+    <string name="id_export_single">导出电子版</string>
+    <string name="id_requires_single_photo">证件照拼版仅支持一张图片</string>
+    <string name="export_success">已导出</string>
+    <string name="export_success_size">已导出（%1$s）</string>
+    <string name="export_failed">导出失败：%1$s</string>
+    <string name="export_pending">正在恢复所选文件，载入完成后将自动继续导出</string>
+    <string name="id_low_resolution">源图分辨率不足，成品可能偏软</string>
     <string name="column_count">栏数</string>
     <string name="split_preview">分栏预览</string>
     <string name="split_preview_placeholder">选择一张图片或一个 PDF 后显示预览</string>
